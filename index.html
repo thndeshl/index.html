@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room:Cycle 프로젝트</title>
+    <style>
+        body { font-family: 'Apple SD Gothic Neo', sans-serif; background-color: #f4f6f8; text-align: center; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 400px; background: white; margin: 0 auto; padding: 30px 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2ecc71; margin-bottom: 5px; }
+        p { color: #7f8c8d; font-size: 14px; margin-bottom: 30px; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 10px 0; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; color: white; cursor: pointer; transition: 0.3s; }
+        .btn-donate { background-color: #34495e; }
+        .btn-buy { background-color: #2ecc71; }
+        .btn:active { transform: scale(0.98); }
+        .dashboard { margin-top: 30px; padding: 20px; background: #ecf0f1; border-radius: 10px; }
+        .stat-box { margin: 15px 0; }
+        .stat-title { display: block; font-size: 14px; color: #7f8c8d; margin-bottom: 5px; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Room:Cycle</h1>
+        <p>캠퍼스 자원순환 프로젝트 시뮬레이터</p>
+
+        <button class="btn btn-donate" onclick="addAction('donate')">📦 퇴사생: 대형 가구 무상 수거 신청</button>
+        <button class="btn btn-buy" onclick="addAction('buy')">🛒 입사생: QC 완료 가구 구매</button>
+
+        <div class="dashboard">
+            <h3>🌱 현재 창출된 사회적 가치</h3>
+            <div class="stat-box">
+                <span class="stat-title">막아낸 탄소 배출량</span>
+                <span class="stat-value" id="carbon">120</span> kg
+            </div>
+            <div class="stat-box">
+                <span class="stat-title">학생들이 절약한 비용</span>
+                <span class="stat-value" id="money">450,000</span> 원
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let carbon = 120;
+        let money = 450000;
+
+        function addAction(type) {
+            if(type === 'donate') {
+                carbon += 15;
+                money += 5000;
+                alert("수거 신청 완료! 폐기물 스티커 비용 5,000원과 탄소 15kg을 아꼈습니다.");
+            } else {
+                carbon += 10;
+                money += 30000;
+                alert("구매 완료! KREAM급 보증서가 발급되었으며, 신품 구매 대비 30,000원을 아꼈습니다.");
+            }
+            document.getElementById('carbon').innerText = carbon.toLocaleString();
+            document.getElementById('money').innerText = money.toLocaleString();
+        }
+    </script>
+</body>
+</html>
