@@ -3,59 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Room:Cycle 프로젝트</title>
+    <title>Room:Cycle | 캠퍼스 자원순환 서비스</title>
     <style>
-        body { font-family: 'Apple SD Gothic Neo', sans-serif; background-color: #f4f6f8; text-align: center; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 400px; background: white; margin: 0 auto; padding: 30px 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h1 { color: #2ecc71; margin-bottom: 5px; }
-        p { color: #7f8c8d; font-size: 14px; margin-bottom: 30px; }
-        .btn { display: block; width: 100%; padding: 15px; margin: 10px 0; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; color: white; cursor: pointer; transition: 0.3s; }
-        .btn-donate { background-color: #34495e; }
-        .btn-buy { background-color: #2ecc71; }
-        .btn:active { transform: scale(0.98); }
-        .dashboard { margin-top: 30px; padding: 20px; background: #ecf0f1; border-radius: 10px; }
-        .stat-box { margin: 15px 0; }
-        .stat-title { display: block; font-size: 14px; color: #7f8c8d; margin-bottom: 5px; }
-        .stat-value { font-size: 24px; font-weight: bold; color: #2c3e50; }
+        /* 기본 스타일 세팅 */
+        body { font-family: 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background-color: #f8f9fa; margin: 0; padding: 0; color: #333; }
+        .app-container { max-width: 480px; background: white; margin: 0 auto; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.05); padding-bottom: 50px; }
+        header { background: #10b981; color: white; padding: 20px; text-align: center; border-radius: 0 0 20px 20px; }
+        header h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+        header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
+        
+        /* 대시보드 영역 */
+        .dashboard { display: flex; justify-content: space-between; padding: 20px; background: #ecfdf5; margin: 20px; border-radius: 15px; border: 1px solid #d1fae5; }
+        .stat { text-align: center; width: 48%; }
+        .stat-title { font-size: 12px; color: #059669; font-weight: bold; display: block; margin-bottom: 5px; }
+        .stat-value { font-size: 22px; font-weight: 800; color: #064e3b; transition: all 0.3s ease; }
+        
+        /* 섹션 타이틀 */
+        .section-title { font-size: 18px; font-weight: bold; margin: 30px 20px 15px; display: flex; align-items: center; justify-content: space-between; }
+        .badge { background: #3b82f6; color: white; font-size: 11px; padding: 3px 8px; border-radius: 10px; }
+
+        /* 무상 수거 신청 버튼 */
+        .donate-card { margin: 0 20px; padding: 20px; background: #1e293b; color: white; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .donate-card:active { transform: scale(0.98); }
+        .donate-card h3 { margin: 0 0 10px; font-size: 18px; }
+        .donate-card p { margin: 0; font-size: 13px; opacity: 0.8; }
+
+        /* 스토어 (가구 리스트) */
+        .store { padding: 0 20px; }
+        .product-card { display: flex; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; margin-bottom: 15px; align-items: center; justify-content: space-between; transition: 0.2s; }
+        .product-info h4 { margin: 0 0 5px; font-size: 16px; }
+        .product-info .price { color: #10b981; font-weight: bold; font-size: 15px; }
+        .product-info .qc-mark { font-size: 11px; color: #64748b; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 5px; }
+        .buy-btn { background: #10b981; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .buy-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        /* 커스텀 알림 팝업 */
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 10px; padding: 16px; position: fixed; z-index: 1; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 3.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+        
+        .highlight { color: #4ade80; font-weight: bold; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Room:Cycle</h1>
-        <p>캠퍼스 자원순환 프로젝트 시뮬레이터</p>
-
-        <button class="btn btn-donate" onclick="addAction('donate')">📦 퇴사생: 대형 가구 무상 수거 신청</button>
-        <button class="btn btn-buy" onclick="addAction('buy')">🛒 입사생: QC 완료 가구 구매</button>
+    <div class="app-container">
+        <header>
+            <h1>Room:Cycle</h1>
+            <p>캠퍼스 자원순환 B2C 서비스</p>
+        </header>
 
         <div class="dashboard">
-            <h3>🌱 현재 창출된 사회적 가치</h3>
-            <div class="stat-box">
-                <span class="stat-title">막아낸 탄소 배출량</span>
-                <span class="stat-value" id="carbon">120</span> kg
+            <div class="stat">
+                <span class="stat-title">🌱 누적 탄소 저감량</span>
+                <span class="stat-value" id="carbon-val">120</span><span style="font-size:14px; color:#064e3b; font-weight:bold;"> kg</span>
             </div>
-            <div class="stat-box">
-                <span class="stat-title">학생들이 절약한 비용</span>
-                <span class="stat-value" id="money">450,000</span> 원
+            <div class="stat">
+                <span class="stat-title">💰 학생 총 절약 비용</span>
+                <span class="stat-value" id="money-val">450,000</span><span style="font-size:14px; color:#064e3b; font-weight:bold;"> 원</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">퇴사생 수거 신청</h2>
+        <div class="donate-card" onclick="handleDonate()">
+            <h3>📦 대형 가전/가구 무상 수거</h3>
+            <p>스티커 비용 0원, 클릭 한 번으로 신청 완료</p>
+        </div>
+
+        <h2 class="section-title">입사생 QC 가구 샵 <span class="badge">검수 완료</span></h2>
+        <div class="store">
+            <div class="product-card" id="item1">
+                <div class="product-info">
+                    <h4>이케아 철제 서랍장</h4>
+                    <span class="price">15,000원</span> <span style="text-decoration:line-through; font-size:12px; color:#94a3b8;">(신품 45,000원)</span><br>
+                    <span class="qc-mark">✔️ 전문가 세척 및 검수 완료</span>
+                </div>
+                <button class="buy-btn" onclick="handleBuy('item1', 30000, 15)">구매하기</button>
+            </div>
+            
+            <div class="product-card" id="item2">
+                <div class="product-info">
+                    <h4>원룸용 소형 냉장고</h4>
+                    <span class="price">40,000원</span> <span style="text-decoration:line-through; font-size:12px; color:#94a3b8;">(신품 120,000원)</span><br>
+                    <span class="qc-mark">✔️ 냉매 점검 및 소독 완료</span>
+                </div>
+                <button class="buy-btn" onclick="handleBuy('item2', 80000, 35)">구매하기</button>
             </div>
         </div>
     </div>
 
-    <script>
-        let carbon = 120;
-        let money = 450000;
+    <div id="toast"></div>
 
-        function addAction(type) {
-            if(type === 'donate') {
-                carbon += 15;
-                money += 5000;
-                alert("수거 신청 완료! 폐기물 스티커 비용 5,000원과 탄소 15kg을 아꼈습니다.");
-            } else {
-                carbon += 10;
-                money += 30000;
-                alert("구매 완료! KREAM급 보증서가 발급되었으며, 신품 구매 대비 30,000원을 아꼈습니다.");
-            }
-            document.getElementById('carbon').innerText = carbon.toLocaleString();
-            document.getElementById('money').innerText = money.toLocaleString();
+    <script>
+        // 초기 데이터 세팅
+        let currentCarbon = 120;
+        let currentMoney = 450000;
+
+        // 숫자 애니메이션 및 업데이트 함수
+        function updateDashboard() {
+            document.getElementById('carbon-val').innerText = currentCarbon.toLocaleString();
+            document.getElementById('money-val').innerText = currentMoney.toLocaleString();
+            
+            // 숫자가 바뀔 때 살짝 커졌다 작아지는 효과 (시각적 피드백)
+            const stats = document.querySelectorAll('.stat-value');
+            stats.forEach(stat => {
+                stat.style.transform = 'scale(1.2)';
+                stat.style.color = '#10b981';
+                setTimeout(() => {
+                    stat.style.transform = 'scale(1)';
+                    stat.style.color = '#064e3b';
+                }, 300);
+            });
+        }
+
+        // 토스트 팝업 띄우기 함수
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerHTML = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 4000);
+        }
+
+        // 수거 신청 로직
+        function handleDonate() {
+            currentCarbon += 20; // 탄소 20kg 저감
+            currentMoney += 5000; // 스티커 비용 5천원 절감
+            updateDashboard();
+            showToast("수거 신청 완료! <br><span class='highlight'>스티커 비용 5,000원</span>과 <span class='highlight'>탄소 20kg</span>을 아꼈습니다.");
+        }
+
+        // 구매 로직
+        function handleBuy(itemId, savedMoney, savedCarbon) {
+            currentMoney += savedMoney;
+            currentCarbon += savedCarbon;
+            updateDashboard();
+            
+            // 품절 처리
+            const card = document.getElementById(itemId);
+            const btn = card.querySelector('.buy-btn');
+            btn.innerText = "품절";
+            btn.disabled = true;
+            card.style.opacity = "0.6";
+
+            showToast("구매가 완료되었습니다! <br>신품 대비 <span class='highlight'>" + savedMoney.toLocaleString() + "원</span> 절약, <span class='highlight'>탄소 " + savedCarbon + "kg</span>을 막았습니다.");
         }
     </script>
 </body>
